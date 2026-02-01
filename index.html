@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>旅行管理アプリ</title>
+    <style>
+        :root {
+            --bg-main: #F5F0EB;
+            --header-accent: #3B2314;
+            --gold-accent: #C9A84C;
+            --text-main: #2C1A0E;
+            --card-bg: #FFFFFF;
+            --danger: #C0392B;
+            --warning: #E67E22;
+            --safe: #27AE60;
+            --completed: #C9A84C;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-size: 20px;
+            line-height: 1.5;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* ヘッダー */
+        .header {
+            background: linear-gradient(135deg, var(--header-accent) 0%, #5a3a28 100%);
+            color: #fff;
+            padding: 20px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 3px solid var(--gold-accent);
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            font-size: 17px;
+        }
+
+        .days-badge {
+            background: var(--gold-accent);
+            color: var(--header-accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .days-badge.warning {
+            background: var(--warning);
+            color: #fff;
+        }
+
+        .days-badge.danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* タブナビゲーション */
+        .tab-nav {
+            display: flex;
+            background: var(--card-bg);
+            border-bottom: 2px solid var(--gold-accent);
+            position: sticky;
+            top: 95px;
+            z-index: 99;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 8px;
+            border: none;
+            background: transparent;
+            font-size: 17px;
+            color: var(--text-main);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--gold-accent);
+            border-bottom-color: var(--gold-accent);
+            font-weight: bold;
+        }
+
+        /* コンテンツエリア */
+        .content {
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* カード */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid rgba(201, 168, 76, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--gold-accent);
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--header-accent);
+        }
+
+        /* 入力フォーム */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 17px;
+            margin-bottom: 8px;
+            color: var(--header-accent);
+            font-weight: bold;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text-main);
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--gold-accent);
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        /* ボタン */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 24px;
+            font-size: 22px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            min-height: 56px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--header-accent) 0%, #5a3a28 100%);
+            color: #fff;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold-accent) 0%, #d4b65a 100%);
+            color: var(--header-accent);
+            width: 100%;
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: #fff;
+            padding: 10px 16px;
+            font-size: 17px;
+            min-height: 44px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 17px;
+            min-height: 44px;
+        }
+
+        /* リストアイテム */
+        .list-item {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--gold-accent);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .list-item.completed {
+            opacity: 0.6;
+            border-left-color: #ccc;
+        }
+
+        .list-item.completed .item-name {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .list-item.warning {
+            border-left-color: var(--warning);
+        }
+
+        .list-item.danger {
+            border-left-color: var(--danger);
+        }
+
+        .list-item.paid {
+            border-left-color: var(--safe);
+        }
+
+        .item-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .item-name {
+            flex: 1;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .item-details {
+            font-size: 17px;
+            color: #666;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: flex-end;
+        }
+
+        /* チェックボックス */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .checkbox-custom {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--gold-accent);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .checkbox-custom.checked {
+            background: var(--gold-accent);
+            color: #fff;
+        }
+
+        .checkbox-custom.checked::after {
+            content: '✓';
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* 残り日数表示 */
+        .days-display {
+            text-align: center;
+            padding: 24px;
+            background: linear-gradient(135deg, var(--header-accent) 0%, #5a3a28 100%);
+            border-radius: 16px;
+            color: #fff;
+            margin-bottom: 20px;
+            border: 2px solid var(--gold-accent);
+        }
+
+        .days-number {
+            font-size: 64px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .days-label {
+            font-size: 22px;
+            margin-top: 8px;
+        }
+
+        .days-display.warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #f39c12 100%);
+        }
+
+        .days-display.danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #e74c3c 100%);
+        }
+
+        /* 期日バッジ */
+        .due-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            background: var(--safe);
+            color: #fff;
+        }
+
+        .due-badge.warning {
+            background: var(--warning);
+        }
+
+        .due-badge.danger {
+            background: var(--danger);
+        }
+
+        /* 合計表示 */
+        .total-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--header-accent);
+            color: #fff;
+            padding: 12px 16px;
+            border-top: 3px solid var(--gold-accent);
+            z-index: 100;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 17px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .total-row.main {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .total-amount {
+            color: var(--gold-accent);
+        }
+
+        /* 予約カード */
+        .reservation-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .reservation-icon {
+            font-size: 32px;
+            margin-right: 12px;
+        }
+
+        .reservation-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--gold-accent);
+        }
+
+        .reservation-type {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--header-accent);
+        }
+
+        .reservation-info {
+            font-size: 17px;
+            color: #666;
+        }
+
+        .reservation-info p {
+            margin-bottom: 6px;
+        }
+
+        .reservation-info strong {
+            color: var(--text-main);
+        }
+
+        /* カテゴリセクション */
+        .category-section {
+            margin-bottom: 24px;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--header-accent);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px 8px 0 0;
+            border-bottom: 2px solid var(--gold-accent);
+        }
+
+        .category-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .category-items {
+            background: var(--card-bg);
+            border-radius: 0 0 8px 8px;
+            padding: 12px;
+        }
+
+        .luggage-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .luggage-item:last-child {
+            border-bottom: none;
+        }
+
+        .luggage-item.completed .luggage-name {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .luggage-name {
+            flex: 1;
+            font-size: 20px;
+            margin-left: 12px;
+        }
+
+        .add-item-row {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .add-item-row input {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 17px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+        }
+
+        /* 出発日設定モーダル */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .modal-overlay.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 32px 24px;
+            max-width: 400px;
+            width: 100%;
+            border: 3px solid var(--gold-accent);
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            color: var(--header-accent);
+            margin-bottom: 24px;
+        }
+
+        /* ヘルパー */
+        .text-center { text-align: center; }
+        .text-gold { color: var(--gold-accent); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .mb-16 { margin-bottom: 16px; }
+        .mt-16 { margin-top: 16px; }
+        .hidden { display: none !important; }
+
+        /* トグルスイッチ */
+        .toggle-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle-switch {
+            width: 56px;
+            height: 32px;
+            background: #ccc;
+            border-radius: 16px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-switch.active {
+            background: var(--safe);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background: #fff;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(24px);
+        }
+
+        .toggle-label {
+            font-size: 17px;
+        }
+
+        /* 日付変更ボタン */
+        .change-date-btn {
+            background: transparent;
+            border: 2px solid var(--gold-accent);
+            color: var(--gold-accent);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        /* レスポンシブ調整 */
+        @media (max-width: 480px) {
+            .header {
+                padding: 16px 12px;
+            }
+
+            .header-title {
+                font-size: 24px;
+            }
+
+            .content {
+                padding: 12px;
+            }
+
+            .tab-btn {
+                padding: 12px 4px;
+                font-size: 14px;
+            }
+
+            .days-number {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 出発日設定モーダル -->
+    <div id="dateModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2 class="modal-title">出発日を設定</h2>
+            <div class="form-group">
+                <label class="form-label">出発日</label>
+                <input type="date" id="departureDateInput" class="form-input">
+            </div>
+            <button class="btn btn-gold" onclick="saveDepartureDate()">設定する</button>
+        </div>
+    </div>
+
+    <!-- ヘッダー -->
+    <header class="header">
+        <h1 class="header-title" id="headerTitle">タスク管理</h1>
+        <div class="header-info">
+            <span id="departureDateText">出発日未設定</span>
+            <span id="daysRemaining" class="days-badge">-</span>
+            <button class="change-date-btn" onclick="showDateModal()">変更</button>
+        </div>
+    </header>
+
+    <!-- タブナビゲーション -->
+    <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="tasks">タスク</button>
+        <button class="tab-btn" data-tab="payments">支払い</button>
+        <button class="tab-btn" data-tab="reservations">予約</button>
+        <button class="tab-btn" data-tab="memo">メモ</button>
+    </nav>
+
+    <!-- メインコンテンツ -->
+    <main class="content">
+        <!-- タブ①：タスク管理 -->
+        <div id="tasks" class="tab-content active">
+            <div id="daysDisplay" class="days-display">
+                <div class="days-number" id="daysNumber">-</div>
+                <div class="days-label">出発まであと</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">準備項目を追加</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">項目名</label>
+                    <input type="text" id="taskName" class="form-input" placeholder="例：スーツケースを購入">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">期日</label>
+                    <input type="date" id="taskDue" class="form-input">
+                </div>
+                <button class="btn btn-primary" onclick="addTask()">追加する</button>
+            </div>
+
+            <div id="taskList"></div>
+        </div>
+
+        <!-- タブ②：支払い管理 -->
+        <div id="payments" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">支払い項目を追加</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">項目名</label>
+                    <input type="text" id="paymentName" class="form-input" placeholder="例：航空券代金">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">金額（円）</label>
+                    <input type="number" id="paymentAmount" class="form-input" placeholder="50000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">支払期日</label>
+                    <input type="date" id="paymentDue" class="form-input">
+                </div>
+                <button class="btn btn-primary" onclick="addPayment()">追加する</button>
+            </div>
+
+            <div id="paymentList"></div>
+        </div>
+
+        <!-- タブ③：予約情報 -->
+        <div id="reservations" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">予約を追加</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">予約種別</label>
+                    <select id="reservationType" class="form-select">
+                        <option value="bus">バス 🚌</option>
+                        <option value="ship">船 🚢</option>
+                        <option value="hotel">宿泊 🏨</option>
+                        <option value="attraction">観光施設 🎢</option>
+                        <option value="other">その他 📌</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">利用日</label>
+                    <input type="date" id="reservationDate" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">予約番号</label>
+                    <input type="text" id="reservationNumber" class="form-input" placeholder="例：ABC12345">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">予約先名称</label>
+                    <input type="text" id="reservationName" class="form-input" placeholder="例：〇〇ホテル">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">連絡先電話番号</label>
+                    <input type="tel" id="reservationPhone" class="form-input" placeholder="例：03-1234-5678">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">メモ</label>
+                    <textarea id="reservationMemo" class="form-textarea" placeholder="備考など"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="addReservation()">追加する</button>
+            </div>
+
+            <div id="reservationList"></div>
+        </div>
+
+        <!-- タブ④：メモ・持ち物リスト -->
+        <div id="memo" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">自由メモ</span>
+                </div>
+                <textarea id="freeMemo" class="form-textarea" placeholder="旅行に関するメモを自由に記入..." oninput="saveMemo()"></textarea>
+            </div>
+
+            <h2 class="card-title mb-16" style="margin-top: 24px;">持ち物チェックリスト</h2>
+            <div id="luggageList"></div>
+        </div>
+    </main>
+
+    <!-- 支払い合計バー -->
+    <div id="totalBar" class="total-bar hidden">
+        <div class="total-row main">
+            <span>合計</span>
+            <span class="total-amount" id="totalAll">¥0</span>
+        </div>
+        <div class="total-row">
+            <span>支払済み</span>
+            <span style="color: #27AE60;" id="totalPaid">¥0</span>
+        </div>
+        <div class="total-row">
+            <span>未払い</span>
+            <span style="color: #C0392B;" id="totalUnpaid">¥0</span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== データ管理 ====================
+        const STORAGE_KEYS = {
+            departureDate: 'trip_departure_date',
+            tasks: 'trip_tasks',
+            payments: 'trip_payments',
+            reservations: 'trip_reservations',
+            memo: 'trip_memo',
+            luggage: 'trip_luggage'
+        };
+
+        // デフォルトデータ
+        const DEFAULT_TASKS = [
+            { id: Date.now() + 1, name: 'パスポート確認', due: '', completed: false },
+            { id: Date.now() + 2, name: '航空券・バス券の確認', due: '', completed: false },
+            { id: Date.now() + 3, name: '宿泊予約の確認', due: '', completed: false },
+            { id: Date.now() + 4, name: '保険の加入', due: '', completed: false },
+            { id: Date.now() + 5, name: '外貨の準備', due: '', completed: false },
+            { id: Date.now() + 6, name: '充電器・電子機器の準備', due: '', completed: false },
+            { id: Date.now() + 7, name: '衛生用品の準備', due: '', completed: false }
+        ];
+
+        const DEFAULT_LUGGAGE = [
+            { category: '書類類', items: [
+                { id: 1, name: 'パスポート', checked: false },
+                { id: 2, name: '航空券コピー', checked: false },
+                { id: 3, name: '保険証書', checked: false }
+            ]},
+            { category: '電子機器', items: [
+                { id: 4, name: 'スマホ充電器', checked: false },
+                { id: 5, name: 'カメラ', checked: false },
+                { id: 6, name: 'イヤフォン', checked: false }
+            ]},
+            { category: '衛生用品', items: [
+                { id: 7, name: '歯磨き用品', checked: false },
+                { id: 8, name: '化粧品', checked: false },
+                { id: 9, name: '薬', checked: false }
+            ]},
+            { category: '衣類・アクセサリー', items: [
+                { id: 10, name: '日用の衣類', checked: false },
+                { id: 11, name: '上履き', checked: false },
+                { id: 12, name: 'サングラス', checked: false }
+            ]},
+            { category: 'その他', items: [] }
+        ];
+
+        const RESERVATION_ICONS = {
+            bus: '🚌',
+            ship: '🚢',
+            hotel: '🏨',
+            attraction: '🎢',
+            other: '📌'
+        };
+
+        const RESERVATION_LABELS = {
+            bus: 'バス',
+            ship: '船',
+            hotel: '宿泊',
+            attraction: '観光施設',
+            other: 'その他'
+        };
+
+        // データ取得・保存
+        function getData(key, defaultValue = null) {
+            const data = localStorage.getItem(key);
+            if (data) {
+                try {
+                    return JSON.parse(data);
+                } catch {
+                    return data;
+                }
+            }
+            return defaultValue;
+        }
+
+        function setData(key, value) {
+            if (typeof value === 'string') {
+                localStorage.setItem(key, value);
+            } else {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+        }
+
+        // ==================== 初期化 ====================
+        function init() {
+            // 出発日チェック
+            const departureDate = getData(STORAGE_KEYS.departureDate);
+            if (!departureDate) {
+                showDateModal();
+            }
+            updateHeaderInfo();
+
+            // タスク初期化
+            if (!getData(STORAGE_KEYS.tasks)) {
+                setData(STORAGE_KEYS.tasks, DEFAULT_TASKS);
+            }
+            renderTasks();
+
+            // 支払い初期化
+            if (!getData(STORAGE_KEYS.payments)) {
+                setData(STORAGE_KEYS.payments, []);
+            }
+            renderPayments();
+
+            // 予約初期化
+            if (!getData(STORAGE_KEYS.reservations)) {
+                setData(STORAGE_KEYS.reservations, []);
+            }
+            renderReservations();
+
+            // メモ初期化
+            const memo = getData(STORAGE_KEYS.memo, '');
+            document.getElementById('freeMemo').value = memo;
+
+            // 持ち物初期化
+            if (!getData(STORAGE_KEYS.luggage)) {
+                setData(STORAGE_KEYS.luggage, DEFAULT_LUGGAGE);
+            }
+            renderLuggage();
+
+            // タブ切り替えイベント
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+        }
+
+        // ==================== 出発日管理 ====================
+        function showDateModal() {
+            document.getElementById('dateModal').classList.remove('hidden');
+            const currentDate = getData(STORAGE_KEYS.departureDate);
+            if (currentDate) {
+                document.getElementById('departureDateInput').value = currentDate;
+            }
+        }
+
+        function saveDepartureDate() {
+            const date = document.getElementById('departureDateInput').value;
+            if (!date) {
+                alert('出発日を選択してください');
+                return;
+            }
+            setData(STORAGE_KEYS.departureDate, date);
+            document.getElementById('dateModal').classList.add('hidden');
+            updateHeaderInfo();
+            renderTasks();
+        }
+
+        function updateHeaderInfo() {
+            const departureDate = getData(STORAGE_KEYS.departureDate);
+            const departureDateText = document.getElementById('departureDateText');
+            const daysRemaining = document.getElementById('daysRemaining');
+            const daysNumber = document.getElementById('daysNumber');
+            const daysDisplay = document.getElementById('daysDisplay');
+
+            if (departureDate) {
+                const date = new Date(departureDate);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                date.setHours(0, 0, 0, 0);
+
+                const diffTime = date - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                const formattedDate = `${date.getMonth() + 1}/${date.getDate()}`;
+                departureDateText.textContent = `出発: ${formattedDate}`;
+
+                daysRemaining.className = 'days-badge';
+                daysDisplay.className = 'days-display';
+
+                if (diffDays < 0) {
+                    daysRemaining.textContent = `${Math.abs(diffDays)}日経過`;
+                    daysRemaining.classList.add('danger');
+                    daysNumber.textContent = Math.abs(diffDays);
+                    daysDisplay.classList.add('danger');
+                    document.querySelector('.days-label').textContent = '出発から経過';
+                } else if (diffDays <= 7) {
+                    daysRemaining.textContent = `あと${diffDays}日`;
+                    daysRemaining.classList.add('warning');
+                    daysNumber.textContent = diffDays;
+                    daysDisplay.classList.add('warning');
+                    document.querySelector('.days-label').textContent = '出発まであと';
+                } else {
+                    daysRemaining.textContent = `あと${diffDays}日`;
+                    daysNumber.textContent = diffDays;
+                    document.querySelector('.days-label').textContent = '出発まであと';
+                }
+            } else {
+                departureDateText.textContent = '出発日未設定';
+                daysRemaining.textContent = '-';
+                daysNumber.textContent = '-';
+            }
+        }
+
+        // ==================== タブ切り替え ====================
+        function switchTab(tabId) {
+            // タブボタンの状態更新
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabId);
+            });
+
+            // タブコンテンツの表示切替
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.toggle('active', content.id === tabId);
+            });
+
+            // ヘッダータイトル更新
+            const titles = {
+                tasks: 'タスク管理',
+                payments: '支払い管理',
+                reservations: '予約情報',
+                memo: 'メモ・持ち物'
+            };
+            document.getElementById('headerTitle').textContent = titles[tabId];
+
+            // 支払いタブの場合は合計バーを表示
+            document.getElementById('totalBar').classList.toggle('hidden', tabId !== 'payments');
+            document.body.style.paddingBottom = tabId === 'payments' ? '120px' : '80px';
+        }
+
+        // ==================== タスク管理 ====================
+        function addTask() {
+            const name = document.getElementById('taskName').value.trim();
+            const due = document.getElementById('taskDue').value;
+
+            if (!name) {
+                alert('項目名を入力してください');
+                return;
+            }
+
+            const tasks = getData(STORAGE_KEYS.tasks, []);
+            tasks.push({
+                id: Date.now(),
+                name: name,
+                due: due,
+                completed: false
+            });
+            setData(STORAGE_KEYS.tasks, tasks);
+
+            document.getElementById('taskName').value = '';
+            document.getElementById('taskDue').value = '';
+
+            renderTasks();
+        }
+
+        function toggleTask(id) {
+            const tasks = getData(STORAGE_KEYS.tasks, []);
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                setData(STORAGE_KEYS.tasks, tasks);
+                renderTasks();
+            }
+        }
+
+        function deleteTask(id) {
+            if (!confirm('このタスクを削除しますか？')) return;
+            const tasks = getData(STORAGE_KEYS.tasks, []).filter(t => t.id !== id);
+            setData(STORAGE_KEYS.tasks, tasks);
+            renderTasks();
+        }
+
+        function getDueBadgeClass(dueDate) {
+            if (!dueDate) return '';
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const due = new Date(dueDate);
+            due.setHours(0, 0, 0, 0);
+            const diff = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+
+            if (diff < 0) return 'danger';
+            if (diff <= 3) return 'warning';
+            return '';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+        }
+
+        function renderTasks() {
+            const tasks = getData(STORAGE_KEYS.tasks, []);
+            const container = document.getElementById('taskList');
+
+            // 期日順にソート（未設定は最後）
+            const sorted = [...tasks].sort((a, b) => {
+                if (!a.due && !b.due) return 0;
+                if (!a.due) return 1;
+                if (!b.due) return -1;
+                return new Date(a.due) - new Date(b.due);
+            });
+
+            container.innerHTML = sorted.map(task => {
+                const badgeClass = getDueBadgeClass(task.due);
+                const itemClass = task.completed ? 'completed' : badgeClass;
+
+                return `
+                    <div class="list-item ${itemClass}">
+                        <div class="item-header">
+                            <div class="checkbox-wrapper" onclick="toggleTask(${task.id})">
+                                <div class="checkbox-custom ${task.completed ? 'checked' : ''}"></div>
+                                <span class="item-name">${task.name}</span>
+                            </div>
+                        </div>
+                        ${task.due ? `
+                            <div class="item-details">
+                                期日: ${formatDate(task.due)}
+                                ${badgeClass ? `<span class="due-badge ${badgeClass}">${badgeClass === 'danger' ? '期限切れ' : '残り3日以内'}</span>` : ''}
+                            </div>
+                        ` : ''}
+                        <div class="item-actions">
+                            <button class="btn btn-delete btn-small" onclick="deleteTask(${task.id})">削除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== 支払い管理 ====================
+        function addPayment() {
+            const name = document.getElementById('paymentName').value.trim();
+            const amount = parseInt(document.getElementById('paymentAmount').value) || 0;
+            const due = document.getElementById('paymentDue').value;
+
+            if (!name) {
+                alert('項目名を入力してください');
+                return;
+            }
+
+            const payments = getData(STORAGE_KEYS.payments, []);
+            payments.push({
+                id: Date.now(),
+                name: name,
+                amount: amount,
+                due: due,
+                paid: false
+            });
+            setData(STORAGE_KEYS.payments, payments);
+
+            document.getElementById('paymentName').value = '';
+            document.getElementById('paymentAmount').value = '';
+            document.getElementById('paymentDue').value = '';
+
+            renderPayments();
+        }
+
+        function togglePayment(id) {
+            const payments = getData(STORAGE_KEYS.payments, []);
+            const payment = payments.find(p => p.id === id);
+            if (payment) {
+                payment.paid = !payment.paid;
+                setData(STORAGE_KEYS.payments, payments);
+                renderPayments();
+            }
+        }
+
+        function deletePayment(id) {
+            if (!confirm('この支払い項目を削除しますか？')) return;
+            const payments = getData(STORAGE_KEYS.payments, []).filter(p => p.id !== id);
+            setData(STORAGE_KEYS.payments, payments);
+            renderPayments();
+        }
+
+        function renderPayments() {
+            const payments = getData(STORAGE_KEYS.payments, []);
+            const container = document.getElementById('paymentList');
+
+            // 合計計算
+            let totalAll = 0, totalPaid = 0, totalUnpaid = 0;
+            payments.forEach(p => {
+                totalAll += p.amount;
+                if (p.paid) {
+                    totalPaid += p.amount;
+                } else {
+                    totalUnpaid += p.amount;
+                }
+            });
+
+            document.getElementById('totalAll').textContent = `¥${totalAll.toLocaleString()}`;
+            document.getElementById('totalPaid').textContent = `¥${totalPaid.toLocaleString()}`;
+            document.getElementById('totalUnpaid').textContent = `¥${totalUnpaid.toLocaleString()}`;
+
+            container.innerHTML = payments.map(payment => {
+                const badgeClass = payment.paid ? '' : getDueBadgeClass(payment.due);
+                const itemClass = payment.paid ? 'paid' : badgeClass;
+
+                return `
+                    <div class="list-item ${itemClass}">
+                        <div class="item-header">
+                            <span class="item-name">${payment.name}</span>
+                            <span style="font-size: 22px; font-weight: bold; color: ${payment.paid ? 'var(--safe)' : 'var(--danger)'}">
+                                ¥${payment.amount.toLocaleString()}
+                            </span>
+                        </div>
+                        <div class="item-details">
+                            ${payment.due ? `支払期日: ${formatDate(payment.due)}` : '期日未設定'}
+                            ${!payment.paid && badgeClass ? `<span class="due-badge ${badgeClass}">${badgeClass === 'danger' ? '期限切れ' : '残り3日以内'}</span>` : ''}
+                        </div>
+                        <div class="item-actions" style="justify-content: space-between;">
+                            <div class="toggle-wrapper" onclick="togglePayment(${payment.id})">
+                                <div class="toggle-switch ${payment.paid ? 'active' : ''}"></div>
+                                <span class="toggle-label">${payment.paid ? '支払済み' : '未払い'}</span>
+                            </div>
+                            <button class="btn btn-delete btn-small" onclick="deletePayment(${payment.id})">削除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== 予約管理 ====================
+        function addReservation() {
+            const type = document.getElementById('reservationType').value;
+            const date = document.getElementById('reservationDate').value;
+            const number = document.getElementById('reservationNumber').value.trim();
+            const name = document.getElementById('reservationName').value.trim();
+            const phone = document.getElementById('reservationPhone').value.trim();
+            const memo = document.getElementById('reservationMemo').value.trim();
+
+            if (!name) {
+                alert('予約先名称を入力してください');
+                return;
+            }
+
+            const reservations = getData(STORAGE_KEYS.reservations, []);
+            reservations.push({
+                id: Date.now(),
+                type: type,
+                date: date,
+                number: number,
+                name: name,
+                phone: phone,
+                memo: memo
+            });
+            setData(STORAGE_KEYS.reservations, reservations);
+
+            // フォームクリア
+            document.getElementById('reservationType').value = 'bus';
+            document.getElementById('reservationDate').value = '';
+            document.getElementById('reservationNumber').value = '';
+            document.getElementById('reservationName').value = '';
+            document.getElementById('reservationPhone').value = '';
+            document.getElementById('reservationMemo').value = '';
+
+            renderReservations();
+        }
+
+        function deleteReservation(id) {
+            if (!confirm('この予約情報を削除しますか？')) return;
+            const reservations = getData(STORAGE_KEYS.reservations, []).filter(r => r.id !== id);
+            setData(STORAGE_KEYS.reservations, reservations);
+            renderReservations();
+        }
+
+        function renderReservations() {
+            const reservations = getData(STORAGE_KEYS.reservations, []);
+            const container = document.getElementById('reservationList');
+
+            // 利用日順にソート
+            const sorted = [...reservations].sort((a, b) => {
+                if (!a.date && !b.date) return 0;
+                if (!a.date) return 1;
+                if (!b.date) return -1;
+                return new Date(a.date) - new Date(b.date);
+            });
+
+            container.innerHTML = sorted.map(res => `
+                <div class="reservation-card">
+                    <div class="reservation-header">
+                        <span class="reservation-icon">${RESERVATION_ICONS[res.type]}</span>
+                        <div>
+                            <div class="reservation-type">${RESERVATION_LABELS[res.type]}</div>
+                            <div style="font-size: 17px; color: #666;">${res.date ? formatDate(res.date) : '日付未設定'}</div>
+                        </div>
+                    </div>
+                    <div class="reservation-info">
+                        <p><strong>予約先:</strong> ${res.name}</p>
+                        ${res.number ? `<p><strong>予約番号:</strong> ${res.number}</p>` : ''}
+                        ${res.phone ? `<p><strong>電話:</strong> <a href="tel:${res.phone}">${res.phone}</a></p>` : ''}
+                        ${res.memo ? `<p><strong>メモ:</strong> ${res.memo}</p>` : ''}
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn btn-delete btn-small" onclick="deleteReservation(${res.id})">削除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== メモ管理 ====================
+        function saveMemo() {
+            const memo = document.getElementById('freeMemo').value;
+            setData(STORAGE_KEYS.memo, memo);
+        }
+
+        // ==================== 持ち物管理 ====================
+        function toggleLuggageItem(categoryIndex, itemId) {
+            const luggage = getData(STORAGE_KEYS.luggage, []);
+            const item = luggage[categoryIndex].items.find(i => i.id === itemId);
+            if (item) {
+                item.checked = !item.checked;
+                setData(STORAGE_KEYS.luggage, luggage);
+                renderLuggage();
+            }
+        }
+
+        function addLuggageItem(categoryIndex) {
+            const input = document.getElementById(`luggage-input-${categoryIndex}`);
+            const name = input.value.trim();
+            if (!name) return;
+
+            const luggage = getData(STORAGE_KEYS.luggage, []);
+            luggage[categoryIndex].items.push({
+                id: Date.now(),
+                name: name,
+                checked: false
+            });
+            setData(STORAGE_KEYS.luggage, luggage);
+            input.value = '';
+            renderLuggage();
+        }
+
+        function deleteLuggageItem(categoryIndex, itemId) {
+            const luggage = getData(STORAGE_KEYS.luggage, []);
+            luggage[categoryIndex].items = luggage[categoryIndex].items.filter(i => i.id !== itemId);
+            setData(STORAGE_KEYS.luggage, luggage);
+            renderLuggage();
+        }
+
+        function renderLuggage() {
+            const luggage = getData(STORAGE_KEYS.luggage, []);
+            const container = document.getElementById('luggageList');
+
+            container.innerHTML = luggage.map((category, catIndex) => `
+                <div class="category-section">
+                    <div class="category-header">
+                        <span class="category-title">${category.category}</span>
+                        <span style="font-size: 14px;">${category.items.filter(i => i.checked).length}/${category.items.length}</span>
+                    </div>
+                    <div class="category-items">
+                        ${category.items.map(item => `
+                            <div class="luggage-item ${item.checked ? 'completed' : ''}">
+                                <div class="checkbox-wrapper" onclick="toggleLuggageItem(${catIndex}, ${item.id})" style="flex: 1;">
+                                    <div class="checkbox-custom ${item.checked ? 'checked' : ''}"></div>
+                                    <span class="luggage-name">${item.name}</span>
+                                </div>
+                                <button class="btn btn-delete btn-small" onclick="deleteLuggageItem(${catIndex}, ${item.id})" style="padding: 6px 12px; min-height: 36px; font-size: 14px;">削除</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="add-item-row">
+                        <input type="text" id="luggage-input-${catIndex}" placeholder="項目を追加..." onkeypress="if(event.key==='Enter')addLuggageItem(${catIndex})">
+                        <button class="btn btn-gold btn-small" onclick="addLuggageItem(${catIndex})">追加</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 初期化実行 ====================
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

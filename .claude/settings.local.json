@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(explorer.exe \"/mnt/c/dev/ai-agent/claude-agent-app/claude code/travel_manager/index.html\")"
+    ]
+  }
+}
